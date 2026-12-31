@@ -21,7 +21,7 @@ If the user is describing what they want rather than pointing at existing code, 
 
 Fine Structure apps are React (JSX) pages served by the platform runtime, with data stored in platform entities. Port the local project rather than uploading it blindly:
 
-1. `create_app` with a minimal prompt describing the app shell, wait for it to finish.
+1. `create_app` with `empty: true` and a name. The app opens at once, with no AI build and no build credits.
 2. `get_app_files` and `get_platform_guide` to learn the app structure and platform conventions (pages live under `pages/`, shared code under `components/`).
 3. Port each local page/component into the app with `write_app_file`. Keep client-side state; replace any local backend calls with platform entities (`create_entity_schema`, then `entities` APIs from the generated code) or `configure_integration` for external services.
 4. Static assets: reference them by URL or inline them; do not try to upload binary files through file-write tools.

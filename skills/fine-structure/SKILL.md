@@ -1,44 +1,40 @@
 ---
 name: fine-structure
-description: How to build, update, deploy and operate apps on the Fine Structure platform through its MCP server. Use whenever the user wants to deploy to Fine Structure, create or update a Fine Structure app, connect a domain, manage app data or secrets, or asks what Fine Structure can do.
+description: How to set up and manage AI agents on Fine Structure, and build, change, publish and operate the apps they work with, through its MCP server. Use when the user wants to create or manage a Fine Structure agent, deploy or edit a Fine Structure app, connect a domain, work with app data or secrets, or asks what Fine Structure can do.
 ---
 
 # Working with Fine Structure
 
-Fine Structure (finestructure.ai) is a full-stack app platform: AI-generated React apps with hosting, a managed database (entities), auth, custom domains, secrets, integrations, email marketing, media generation and autonomous AI agents with WhatsApp and email channels. Unlike static hosting, a deploy target here includes the backend: data, auth and automation live on the platform.
+Fine Structure (finestructure.ai) runs AI agents: standing workers on the account with schedules, an email address and WhatsApp to the verified owner. It also hosts complete web apps: React pages, a managed database (called entities), login, custom domains with automatic TLS, Saved Versions and traffic analytics.
 
-All operations go through the `finestructure` MCP server (roughly 70 tools over the OAuth connection; more with scoped API tokens). Machine-readable reference: https://finestructure.ai/api/mcp/docs
+All work goes through the `finestructure` MCP server. Call `get_platform_guide` once in a new session, and `get_recommended_workflow` for the tool order of a task. Reference: https://finestructure.ai/api/mcp/docs
 
-## Mental model
+## Agents
 
-- An **app** is a set of JSX pages (`pages/`), shared components (`components/`), and entity schemas, served by the platform runtime. There is no arbitrary server code; backend behavior comes from entities, route policies, integrations and platform functions.
-- **Entities** are the database. Define schemas (`create_entity_schema`), then apps read/write records through the generated data layer. Query and seed from outside with `query_entity`, `seed_entity`, `create_entity_records`.
-- **Publishing** makes an app live at its platform URL and any verified custom domain.
-- **Credits** meter AI generation and media. Reading and file writes are effectively free; `create_app`, `update_app` and `generate_*` spend credits.
+- Create and schedule: `create_agent`, then `schedule_agent_task` (once, interval, hourly, daily, weekly or cron, in the owner's timezone). For "tell me when a new lead arrives", schedule with `watch` instead of polling.
+- Talk to an agent: `send_agent_message`, then follow `get_agent_task` and read `get_agent_conversation`. The answer is in the conversation. Accepted is not done.
+- Manage: `get_agent`, `update_agent`, `set_agent_status` (pause, resume, archive), `update_agent_task`, `archive_agent_task`, `stop_agent_task` and `cancel_agent_run`. `run_agent_task_now` runs a task's instructions at once, which can message people and uses agent credits, so confirm with the owner first.
+- Check: `list_agent_activity`, `list_agent_approvals` and `get_credit_balance`. Held actions are approved by the owner in Fine Structure, at the review link each one carries.
+- WhatsApp to the owner: `get_agent_whatsapp`. If the phone is not verified, `start_owner_phone_verification` with the owner's own number and `confirm_owner_phone_verification` with the code. `attach_agent_whatsapp` gives an agent a number the owner can message.
+- Agents message only the verified owner until a channel for other people is connected in Fine Structure. Say so instead of promising a message to a customer.
 
-## Core workflows
+## Apps
 
-**Create from scratch**: `create_app` (rich prompt) → poll `get_job_status` → `get_app_links`.
+- Create: `create_app` with a detailed description, follow `get_job_status`, then `publish_app` and `get_app_links`. A build (`create_app`, `update_app`) uses build credits, billed like the same build in the Studio; publishing is free.
+- Edit: `get_app_files` and `read_app_file`, then `write_app_file` or `patch_app_file`. For several files at once use a change set: `create_change_set`, `add_file_change`, `validate_change_set`, `apply_change_set`. Rebuilding a whole feature with AI is `update_app`, which uses credits. File edits are free.
+- Check: `validate_app` before publishing, `get_errors` after.
+- Data: `get_entities` lists the tables. `query_entity` reads records. `create_entity_records`, `update_entity_record`, `update_entity_records` and `delete_entity_records` change them.
+- Access: `set_route_policy` puts pages behind a login, `set_entity_policy` decides who reads and writes data, and app members come through `invite_app_member` and `update_app_member_role`.
+- Domains: `add_custom_domain`, the DNS records from `get_domain_verification`, then `check_domain_verification` and `set_primary_domain`. `get_domain_ssl_status` shows the certificate.
+- Versions: every write keeps a Saved Version. Use `list_saved_versions`, `compare_current_to_version`, `preview_saved_version` and `restore_file_from_version`.
+- Traffic: `get_app_analytics`.
+- Secrets and services: `set_secret` for API keys, never in code. `list_integrations` and `configure_integration` for supported services.
+- Linked project: keep the app id in `.finestructure.json` at the project root, as `{"app_id": "..."}`.
 
-**Iterate on files**: `get_app_files` → `read_app_file` → `write_app_file` / `patch_app_file` → `validate_app` → `publish_app`. For multi-file changes prefer change sets (`create_change_set` → `add_file_change`* → `validate_change_set` → `apply_change_set`).
+## Rules
 
-**AI edit of a whole feature**: `update_app` with an instruction prompt (spends credits, runs the platform generator).
-
-**Safety net**: `list_saved_versions` / `restore_saved_version` roll the app back; `compare_current_to_version` shows drift. `restore_*` tools are destructive to current state, confirm before using.
-
-**Analytics**: `get_app_analytics` returns views, unique visitors, a daily series, top pages, referrer domains and device split for a published app (1-90 day window). Use it when the user asks how their app is doing.
-
-**Domains**: `add_custom_domain` → user creates DNS records from `get_domain_verification` → `check_domain_verification` → `set_primary_domain`. TLS is automatic; check with `get_domain_ssl_status`.
-
-**Secrets and integrations**: `set_secret` for API keys (never hard-code); `list_integrations` / `configure_integration` for platform-supported services.
-
-**Access control**: `set_route_policy` gates pages behind login; `set_entity_policy` controls data access; app members via `invite_app_member` / `update_app_member_role`.
-
-**Media**: `generate_image`, `generate_video` (check `estimate_video_cost` first), `generate_slideshow`. These spend account credits; only use when asked. Media tools are not part of the OAuth connection: they require a static MCP token with media scopes, created in the Studio MCP Server tab and configured as an `Authorization: Bearer` header. If the tools are absent from the tool list, that is why; tell the user instead of retrying.
-
-## Conventions
-
-- Keep the linked app id in `.finestructure.json` at the project root: `{"app_id": "..."}`.
-- Poll jobs with `get_job_status`; generation can take minutes. Do not re-fire a job because polling is slow.
-- After publishing, verify with `get_errors` and share the URL from `get_app_links`.
-- Auth errors mean the OAuth connection needs a reconnect; credit errors mean the user must top up at https://finestructure.ai/upgrade. Neither is retryable.
+- Confirm with the owner before a tool marked destructive: it deletes, replaces or cancels something.
+- Credit and sign-in errors are not retryable. Explain what happened in the user's language and stop; `get_credit_balance` shows what is left.
+- Generation jobs take minutes. Follow `get_job_status` and do not start the job again because it is slow.
+- The tool list follows the permissions of the connection. Image, video and social publishing tools appear only when media permissions were given. If a tool is absent, say which permission is missing instead of retrying.
+- On a sign-in error, ask the user to reconnect the server (`/mcp` in Claude Code). On a credit error, point to https://finestructure.ai/upgrade.

@@ -1,7 +1,7 @@
 {
   "name": "finestructure",
-  "version": "0.1.0",
-  "description": "Deploy full-stack apps from Claude Code to Fine Structure: hosting, database, custom domains, AI agents, WhatsApp and email in one destination.",
+  "version": "0.2.0",
+  "description": "AI agents on WhatsApp, web chat and email, and the web apps they work with: build, publish and manage them on Fine Structure from Claude Code.",
   "author": {
     "name": "Fine Structure",
     "email": "support@finestructure.ai",
@@ -10,7 +10,7 @@
   "homepage": "https://finestructure.ai",
   "repository": "https://github.com/finestructure-ai/claude-plugin",
   "license": "MIT",
-  "keywords": ["deploy", "hosting", "database", "domains", "mcp", "agents", "whatsapp"],
+  "keywords": ["agents", "whatsapp", "email", "mcp", "apps", "database", "deploy", "hosting", "domains"],
   "mcpServers": {
     "finestructure": {
       "type": "http",

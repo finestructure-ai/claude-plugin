@@ -1,6 +1,6 @@
 {
   "name": "finestructure",
-  "description": "Official Fine Structure plugins for Claude Code: deploy full-stack apps with hosting, database, domains and AI agents.",
+  "description": "Fine Structure plugin for Claude Code: AI agents, and the web apps they work with.",
   "owner": {
     "name": "Fine Structure",
     "url": "https://finestructure.ai"
@@ -9,7 +9,7 @@
     {
       "name": "finestructure",
       "source": "./",
-      "description": "Deploy full-stack apps from Claude Code to Fine Structure: hosting, database, custom domains, AI agents, WhatsApp and email in one destination."
+      "description": "AI agents on WhatsApp, web chat and email, and the web apps they work with: build, publish and manage them on Fine Structure from Claude Code."
     }
   ]
 }
