@@ -1,5 +1,7 @@
 # Fine Structure: AI agents and apps, over MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-finestructure-ai-claude-plugin-488ecc0c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-finestructure-ai-claude-plugin-488ecc0c)
+
 Set up AI agents that work for your business on WhatsApp, web chat and email, and build and host the web apps they work with. This repository has two things:
 
 - The setup guide for the remote [Fine Structure](https://finestructure.ai) MCP server, for any MCP client: Cline, Claude, Cursor and others.
